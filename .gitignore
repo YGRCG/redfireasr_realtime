@@ -1,0 +1,79 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+ENV/
+env/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Kiro
+.kiro/
+
+# Model files (large files)
+pretrained_models/*.pth.tar
+pretrained_models/*.onnx
+pretrained_models/*.model
+pretrained_models/*.ark
+pretrained_models/FireRedASR-AED-L/
+pretrained_models/cmvn.ark
+pretrained_models/cmvn.txt
+pretrained_models/model.pth.tar
+pretrained_models/silero_vad.onnx
+pretrained_models/train_bpe1000.model
+
+# Audio files
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+examples/*.wav
+examples/*.mp3
+examples/*.m4a
+
+# SSL Certificates
+certs/
+*.pem
+*.key
+*.crt
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+test\ copy.py

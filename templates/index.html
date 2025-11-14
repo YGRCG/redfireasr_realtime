@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>实时语音识别</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>实时语音识别系统</h1>
+        
+        <div style="text-align: right; margin-bottom: 10px;">
+            <a href="/browser-check" style="color: #007bff; text-decoration: none; font-size: 14px;">🔍 检查浏览器兼容性</a>
+        </div>
+        
+        <div class="status-panel">
+            <div class="status-item">
+                <span class="status-label">连接状态:</span>
+                <span id="connection-status" class="status-value">未连接</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">录音状态:</span>
+                <span id="recording-status" class="status-value">未录音</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="start-btn" class="btn btn-primary">开始录音</button>
+            <button id="stop-btn" class="btn btn-secondary" disabled>停止录音</button>
+            <button id="clear-btn" class="btn btn-danger">清除记录</button>
+        </div>
+
+        <div class="results-panel">
+            <h2>识别结果</h2>
+            <div id="results" class="results-content"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>

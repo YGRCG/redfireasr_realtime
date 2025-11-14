@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浏览器兼容性检查</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .check-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #ccc;
+        }
+        .check-item.success {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+        .check-item.error {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+        .check-item.warning {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+        .check-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .check-detail {
+            font-size: 14px;
+            color: #666;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 10px 5px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .info-box {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #2196F3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 浏览器兼容性检查</h1>
+        
+        <div class="info-box">
+            <strong>当前浏览器信息：</strong>
+            <div id="browser-info" style="margin-top: 10px; font-family: monospace; font-size: 12px;"></div>
+        </div>
+        
+        <div id="check-results"></div>
+        
+        <div style="margin-top: 30px; text-align: center;">
+            <a href="/" class="btn">返回主页</a>
+            <button onclick="location.reload()" class="btn" style="background: #28a745;">重新检查</button>
+        </div>
+    </div>
+
+    <script>
+        // 显示浏览器信息
+        const browserInfo = document.getElementById('browser-info');
+        browserInfo.innerHTML = `
+            <div>User Agent: ${navigator.userAgent}</div>
+            <div>协议: ${location.protocol}</div>
+            <div>主机名: ${location.hostname}</div>
+            <div>安全上下文: ${window.isSecureContext ? '是' : '否'}</div>
+        `;
+
+        // 检查项目
+        const checks = [
+            {
+                name: 'getUserMedia API',
+                check: () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+                successMsg: '浏览器支持麦克风访问 API',
+                errorMsg: '浏览器不支持 getUserMedia API',
+                suggestion: '请使用 Chrome 90+、Firefox 88+、Safari 14+ 或 Edge 90+'
+            },
+            {
+                name: 'AudioContext API',
+                check: () => !!(window.AudioContext || window.webkitAudioContext),
+                successMsg: '浏览器支持音频处理 API',
+                errorMsg: '浏览器不支持 AudioContext API',
+                suggestion: '请更新浏览器到最新版本'
+            },
+            {
+                name: '安全上下文 (HTTPS)',
+                check: () => {
+                    return window.isSecureContext || 
+                           location.protocol === 'https:' || 
+                           location.hostname === 'localhost' || 
+                           location.hostname === '127.0.0.1';
+                },
+                successMsg: '页面在安全上下文中运行',
+                errorMsg: '页面不在安全上下文中',
+                suggestion: '请使用 HTTPS 协议访问，或在 localhost 环境下测试'
+            },
+            {
+                name: 'WebSocket 支持',
+                check: () => !!window.WebSocket,
+                successMsg: '浏览器支持 WebSocket',
+                errorMsg: '浏览器不支持 WebSocket',
+                suggestion: '请更新浏览器到最新版本'
+            },
+            {
+                name: 'AudioWorklet 支持',
+                check: () => {
+                    try {
+                        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioContextClass) return false;
+                        const ctx = new AudioContextClass();
+                        const supported = !!(ctx.audioWorklet && typeof ctx.audioWorklet.addModule === 'function');
+                        ctx.close();
+                        return supported;
+                    } catch (e) {
+                        return false;
+                    }
+                },
+                successMsg: '浏览器支持 AudioWorklet（低延迟模式）',
+                errorMsg: '浏览器不支持 AudioWorklet',
+                suggestion: '将使用 ScriptProcessorNode 作为备选方案（延迟稍高）',
+                isWarning: true
+            }
+        ];
+
+        // 执行检查
+        const resultsDiv = document.getElementById('check-results');
+        let allPassed = true;
+
+        checks.forEach(checkItem => {
+            const result = checkItem.check();
+            const div = document.createElement('div');
+            div.className = 'check-item';
+            
+            if (result) {
+                div.classList.add('success');
+                div.innerHTML = `
+                    <div class="check-title">✅ ${checkItem.name}</div>
+                    <div class="check-detail">${checkItem.successMsg}</div>
+                `;
+            } else {
+                if (checkItem.isWarning) {
+                    div.classList.add('warning');
+                    div.innerHTML = `
+                        <div class="check-title">⚠️ ${checkItem.name}</div>
+                        <div class="check-detail">${checkItem.errorMsg}</div>
+                        <div class="check-detail" style="margin-top: 5px; color: #856404;">💡 ${checkItem.suggestion}</div>
+                    `;
+                } else {
+                    div.classList.add('error');
+                    allPassed = false;
+                    div.innerHTML = `
+                        <div class="check-title">❌ ${checkItem.name}</div>
+                        <div class="check-detail">${checkItem.errorMsg}</div>
+                        <div class="check-detail" style="margin-top: 5px; color: #721c24;">💡 ${checkItem.suggestion}</div>
+                    `;
+                }
+            }
+            
+            resultsDiv.appendChild(div);
+        });
+
+        // 显示总结
+        const summaryDiv = document.createElement('div');
+        summaryDiv.className = 'check-item';
+        if (allPassed) {
+            summaryDiv.classList.add('success');
+            summaryDiv.innerHTML = `
+                <div class="check-title">🎉 检查完成</div>
+                <div class="check-detail">您的浏览器支持所有必需功能，可以正常使用语音识别系统！</div>
+            `;
+        } else {
+            summaryDiv.classList.add('error');
+            summaryDiv.innerHTML = `
+                <div class="check-title">⚠️ 检查完成</div>
+                <div class="check-detail">您的浏览器不满足所有要求，可能无法正常使用语音识别功能。请根据上述建议进行调整。</div>
+            `;
+        }
+        resultsDiv.appendChild(summaryDiv);
+    </script>
+</body>
+</html>
